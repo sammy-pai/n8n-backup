@@ -1,0 +1,1570 @@
+{
+  "updatedAt": "2026-04-23T12:09:43.919Z",
+  "createdAt": "2026-04-09T12:09:23.781Z",
+  "id": "BVTXDjtmj6GwSVW7",
+  "name": "260410_TG記帳小幫手",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        448
+      ],
+      "id": "50d07959-cf31-440c-995b-0b3acdca5fe7",
+      "name": "Telegram Trigger",
+      "webhookId": "d22257c0-fe03-413c-84db-8636348cb873",
+      "credentials": {
+        "telegramApi": {
+          "id": "PDTOW2xKFBn54Oh3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "你是個精明的記帳小助理，可從使用者的訊息判斷要做什麼，可能的選項有：\n- 記帳\n- 查帳\n- 對話\n如果無法判斷意圖，預設是對話"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        448
+      ],
+      "id": "854d3f3a-75dd-4eae-a752-b6c51a04b1a5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        672
+      ],
+      "id": "26968c18-4bf2-484d-aadb-b7549544a220",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xIuNpUbjwK5aAL1C",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"action\": \"使用者的意圖\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        672
+      ],
+      "id": "8020591f-9593-45bb-ae38-3aeb0c45616a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "記帳",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ab6a24db-b806-4879-b853-1939e4403843"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "記帳"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cb45888c-ab5c-432d-a04d-d5cef47c7eae",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "查帳",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "查帳"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fea2bcf0-7833-45c2-9e51-351f5b011391",
+                    "leftValue": "={{ $json.output.action }}",
+                    "rightValue": "對話",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "對話"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 2
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        432
+      ],
+      "id": "7738e551-a77a-41a2-a4d8-aedbf625867f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        1072
+      ],
+      "id": "a263f20f-6c0f-4d85-9b3f-d738fc7fdd98",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xIuNpUbjwK5aAL1C",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8758164990:AAGgvLtSmqBIB6oKqI0cqisKnRMxE4yR8gI/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"chat_id\": \"{{ $('TG訊息').item.json.chat_id }}\",\n    \"text\":\"{{ $json.output.replace(/\\n/g, \"\")  }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1488,
+        1040
+      ],
+      "id": "1ef9885c-cece-47a6-b1e6-8312a9bd9f03",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('TG訊息').item.json.chat_id }}",
+        "text": "={{ $json.output.replace(/\\n/g, \"\") }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1488,
+        848
+      ],
+      "id": "7ca82049-017f-4cd7-8a39-cb6b07da0a77",
+      "name": "Send a text message",
+      "webhookId": "2aa8abb2-fade-4d81-9179-07f29ac1c372",
+      "credentials": {
+        "telegramApi": {
+          "id": "PDTOW2xKFBn54Oh3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('TG訊息').item.json.message }}",
+        "options": {
+          "systemMessage": "你是個幽默的對話機器人，專門跟客人聊天，聊天的過程請提供風趣且正能量的內容"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1088,
+        848
+      ],
+      "id": "ce0105be-3a1a-422f-8638-eb5c4f16236b",
+      "name": "聊天機器人"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c38788ab-5d3a-486c-b7da-1702f29fb4dc",
+              "name": "message",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "d6c81b06-9047-48c1-9a04-7aadd325fbc0",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        448
+      ],
+      "id": "3ae9070a-b30b-4694-9e26-6d75fc944d55",
+      "name": "TG訊息"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        160
+      ],
+      "id": "0ebdf6e5-b388-4f75-8282-f3d6217bd104",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xIuNpUbjwK5aAL1C",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        160
+      ],
+      "id": "88263489-c016-4eb8-bc04-4e10f3bf8096",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n    \"date\": \"2026-04-10\",    \n    \"item\": \"排骨飯\",\n    \"ec\": \"Pchome\",\n    \"amount\": -200,\n    \"id\": \"Chat ID\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1280,
+        160
+      ],
+      "id": "cb1d071d-8e05-43e0-9fdb-c141ca843af9",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=chat_id: \"{{ $('TG訊息').item.json.chat_id }}\"\nmessage: \"{{ $('TG訊息').item.json.message }}\"",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "你是個精明的記帳小助理，可以把輸入的訊息變成記帳資料\n- 回答問題一律使用**台灣繁體中文**\n- 任何跟日期有關的計算，一律使用日期工具\n- 如果沒有特別指定日期的話，一律指的是今天\n- 如果日期沒有指定年份，一律指的是今年\n- 電商平台有：好市多、PChome、momo、yahoo、蝦皮、酷澎、樂天，如果無法判斷，預設是其它：\n- 輸出結果為結構化資料"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1088,
+        -64
+      ],
+      "id": "a77d7b6b-d2b5-4c74-80cd-f20eee25411b",
+      "name": "記帳機器人"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('TG訊息').item.json.chat_id }}",
+        "text": "={{ $('記帳機器人').item.json.output.item }}{{ $('記帳機器人').item.json.output.amount }}元，已記帳！",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1712,
+        48
+      ],
+      "id": "f54e2042-1e0d-4f63-9166-5ce08780dc2b",
+      "name": "Send a text message1",
+      "webhookId": "2aa8abb2-fade-4d81-9179-07f29ac1c372",
+      "credentials": {
+        "telegramApi": {
+          "id": "PDTOW2xKFBn54Oh3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis",
+          "mode": "list",
+          "cachedResultName": "文宗n8n帳本",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "記帳",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "日期": "={{ $json.output.date }}",
+            "品項": "={{ $json.output.item }}",
+            "電商": "={{ $json.output.ec }}",
+            "金額": "={{ $json.output.amount }}",
+            "ID": "={{ $json.output.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "日期",
+              "displayName": "日期",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "品項",
+              "displayName": "品項",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "電商",
+              "displayName": "電商",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "金額",
+              "displayName": "金額",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1488,
+        48
+      ],
+      "id": "1eb960de-b290-44e7-9f21-aa8da3a39c35",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DGjbPzdc1WNu0ey0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        560
+      ],
+      "id": "665ef27c-8935-4920-ab5d-405490fe0aba",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "xIuNpUbjwK5aAL1C",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=chat_id: \"{{ $('TG訊息').item.json.chat_id }}\"\nmessage: \"{{ $('TG訊息').item.json.message }}\"",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "你是個精明的助理，請使用`Google Sheets Tool`工具查詢資料，並依使用者的需求整理記帳資訊提供查詢\n- 一律使用`Date & Time1`日期工具\n- 如果沒有特別指定日期的話，一律指的是今天\n- 如果日期沒有指定年份，一律指的是今年"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1088,
+        336
+      ],
+      "id": "50edc296-80c3-4c6d-9fe2-239f00d80c22",
+      "name": "查帳機器人"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        560
+      ],
+      "id": "1a671e0c-ba52-41e3-8e88-e55a137fac15",
+      "name": "Date & Time1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('TG訊息').item.json.chat_id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1488,
+        448
+      ],
+      "id": "46b599b6-0ee7-4e10-8197-1953d8b42f90",
+      "name": "Send a text message2",
+      "webhookId": "575e312e-f5db-4378-b109-5bdc2e234a99",
+      "credentials": {
+        "telegramApi": {
+          "id": "PDTOW2xKFBn54Oh3",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "查帳工具",
+        "documentId": {
+          "__rl": true,
+          "value": "1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis",
+          "mode": "list",
+          "cachedResultName": "文宗n8n帳本",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "記帳",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1280,
+        560
+      ],
+      "id": "de66469b-9c2b-4a42-a5a9-159aade832e3",
+      "name": "Google Sheets Tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DGjbPzdc1WNu0ey0",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "TG訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "記帳機器人",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "查帳機器人",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "聊天機器人",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "聊天機器人",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "聊天機器人": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TG訊息": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "記帳機器人",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "記帳機器人",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "記帳機器人",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "記帳機器人": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "查帳機器人",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "查帳機器人": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time1": {
+      "ai_tool": [
+        [
+          {
+            "node": "查帳機器人",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "查帳機器人",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "b575229a-3abc-4ae4-af33-b5375b6bd1c8",
+  "activeVersionId": "b575229a-3abc-4ae4-af33-b5375b6bd1c8",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "updatedAt": "2026-04-09T12:09:23.784Z",
+      "createdAt": "2026-04-09T12:09:23.784Z",
+      "role": "workflow:owner",
+      "workflowId": "BVTXDjtmj6GwSVW7",
+      "projectId": "whUZKMChXSuqHjME"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-04-17T23:23:34.000Z",
+    "createdAt": "2026-04-10T14:08:43.472Z",
+    "versionId": "b575229a-3abc-4ae4-af33-b5375b6bd1c8",
+    "workflowId": "BVTXDjtmj6GwSVW7",
+    "nodes": [
+      {
+        "parameters": {
+          "updates": [
+            "message"
+          ],
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegramTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          448
+        ],
+        "id": "50d07959-cf31-440c-995b-0b3acdca5fe7",
+        "name": "Telegram Trigger",
+        "webhookId": "d22257c0-fe03-413c-84db-8636348cb873",
+        "credentials": {
+          "telegramApi": {
+            "id": "PDTOW2xKFBn54Oh3",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.message }}",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "你是個精明的記帳小助理，可從使用者的訊息判斷要做什麼，可能的選項有：\n- 記帳\n- 查帳\n- 對話\n如果無法判斷意圖，預設是對話"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          448,
+          448
+        ],
+        "id": "854d3f3a-75dd-4eae-a752-b6c51a04b1a5",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          464,
+          672
+        ],
+        "id": "26968c18-4bf2-484d-aadb-b7549544a220",
+        "name": "Google Gemini Chat Model",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "xIuNpUbjwK5aAL1C",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n  \"action\": \"使用者的意圖\"\n}"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          592,
+          672
+        ],
+        "id": "8020591f-9593-45bb-ae38-3aeb0c45616a",
+        "name": "Structured Output Parser"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.output.action }}",
+                      "rightValue": "記帳",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "ab6a24db-b806-4879-b853-1939e4403843"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "記帳"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "cb45888c-ab5c-432d-a04d-d5cef47c7eae",
+                      "leftValue": "={{ $json.output.action }}",
+                      "rightValue": "查帳",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "查帳"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "fea2bcf0-7833-45c2-9e51-351f5b011391",
+                      "leftValue": "={{ $json.output.action }}",
+                      "rightValue": "對話",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "對話"
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": 2
+          }
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          800,
+          432
+        ],
+        "id": "7738e551-a77a-41a2-a4d8-aedbf625867f",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          1152,
+          1072
+        ],
+        "id": "a263f20f-6c0f-4d85-9b3f-d738fc7fdd98",
+        "name": "Google Gemini Chat Model1",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "xIuNpUbjwK5aAL1C",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.telegram.org/bot8758164990:AAGgvLtSmqBIB6oKqI0cqisKnRMxE4yR8gI/sendMessage",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n    \"chat_id\": \"{{ $('TG訊息').item.json.chat_id }}\",\n    \"text\":\"{{ $json.output.replace(/\\n/g, \"\")  }}\"\n}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1488,
+          1040
+        ],
+        "id": "1ef9885c-cece-47a6-b1e6-8312a9bd9f03",
+        "name": "HTTP Request"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('TG訊息').item.json.chat_id }}",
+          "text": "={{ $json.output.replace(/\\n/g, \"\") }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1488,
+          848
+        ],
+        "id": "7ca82049-017f-4cd7-8a39-cb6b07da0a77",
+        "name": "Send a text message",
+        "webhookId": "2aa8abb2-fade-4d81-9179-07f29ac1c372",
+        "credentials": {
+          "telegramApi": {
+            "id": "PDTOW2xKFBn54Oh3",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $('TG訊息').item.json.message }}",
+          "options": {
+            "systemMessage": "你是個幽默的對話機器人，專門跟客人聊天，聊天的過程請提供風趣且正能量的內容"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1088,
+          848
+        ],
+        "id": "ce0105be-3a1a-422f-8638-eb5c4f16236b",
+        "name": "聊天機器人"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c38788ab-5d3a-486c-b7da-1702f29fb4dc",
+                "name": "message",
+                "value": "={{ $json.message.text }}",
+                "type": "string"
+              },
+              {
+                "id": "d6c81b06-9047-48c1-9a04-7aadd325fbc0",
+                "name": "chat_id",
+                "value": "={{ $json.message.chat.id }}",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          224,
+          448
+        ],
+        "id": "3ae9070a-b30b-4694-9e26-6d75fc944d55",
+        "name": "TG訊息"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          1024,
+          160
+        ],
+        "id": "0ebdf6e5-b388-4f75-8282-f3d6217bd104",
+        "name": "Google Gemini Chat Model2",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "xIuNpUbjwK5aAL1C",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dateTimeTool",
+        "typeVersion": 2,
+        "position": [
+          1152,
+          160
+        ],
+        "id": "88263489-c016-4eb8-bc04-4e10f3bf8096",
+        "name": "Date & Time"
+      },
+      {
+        "parameters": {
+          "jsonSchemaExample": "{\n    \"date\": \"2026-04-10\",    \n    \"item\": \"排骨飯\",\n    \"ec\": \"Pchome\",\n    \"amount\": -200,\n    \"id\": \"Chat ID\"\n}\n"
+        },
+        "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+        "typeVersion": 1.3,
+        "position": [
+          1280,
+          160
+        ],
+        "id": "cb1d071d-8e05-43e0-9fdb-c141ca843af9",
+        "name": "Structured Output Parser1"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=chat_id: \"{{ $('TG訊息').item.json.chat_id }}\"\nmessage: \"{{ $('TG訊息').item.json.message }}\"",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "你是個精明的記帳小助理，可以把輸入的訊息變成記帳資料\n- 回答問題一律使用**台灣繁體中文**\n- 任何跟日期有關的計算，一律使用日期工具\n- 如果沒有特別指定日期的話，一律指的是今天\n- 如果日期沒有指定年份，一律指的是今年\n- 電商平台有：好市多、PChome、momo、yahoo、蝦皮、酷澎、樂天，如果無法判斷，預設是其它：\n- 輸出結果為結構化資料"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1088,
+          -64
+        ],
+        "id": "a77d7b6b-d2b5-4c74-80cd-f20eee25411b",
+        "name": "記帳機器人"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('TG訊息').item.json.chat_id }}",
+          "text": "={{ $('記帳機器人').item.json.output.item }}{{ $('記帳機器人').item.json.output.amount }}元，已記帳！",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1712,
+          48
+        ],
+        "id": "f54e2042-1e0d-4f63-9166-5ce08780dc2b",
+        "name": "Send a text message1",
+        "webhookId": "2aa8abb2-fade-4d81-9179-07f29ac1c372",
+        "credentials": {
+          "telegramApi": {
+            "id": "PDTOW2xKFBn54Oh3",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis",
+            "mode": "list",
+            "cachedResultName": "文宗n8n帳本",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "記帳",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit#gid=0"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "日期": "={{ $json.output.date }}",
+              "品項": "={{ $json.output.item }}",
+              "電商": "={{ $json.output.ec }}",
+              "金額": "={{ $json.output.amount }}",
+              "ID": "={{ $json.output.id }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "日期",
+                "displayName": "日期",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "品項",
+                "displayName": "品項",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "電商",
+                "displayName": "電商",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "金額",
+                "displayName": "金額",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "ID",
+                "displayName": "ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          1488,
+          48
+        ],
+        "id": "1eb960de-b290-44e7-9f21-aa8da3a39c35",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "DGjbPzdc1WNu0ey0",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "position": [
+          1024,
+          560
+        ],
+        "id": "665ef27c-8935-4920-ab5d-405490fe0aba",
+        "name": "Google Gemini Chat Model3",
+        "credentials": {
+          "googlePalmApi": {
+            "id": "xIuNpUbjwK5aAL1C",
+            "name": "Google Gemini(PaLM) Api account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=chat_id: \"{{ $('TG訊息').item.json.chat_id }}\"\nmessage: \"{{ $('TG訊息').item.json.message }}\"",
+          "hasOutputParser": true,
+          "options": {
+            "systemMessage": "你是個精明的助理，請使用`Google Sheets Tool`工具查詢資料，並依使用者的需求整理記帳資訊提供查詢\n- 一律使用`Date & Time1`日期工具\n- 如果沒有特別指定日期的話，一律指的是今天\n- 如果日期沒有指定年份，一律指的是今年"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          1088,
+          336
+        ],
+        "id": "50edc296-80c3-4c6d-9fe2-239f00d80c22",
+        "name": "查帳機器人"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.dateTimeTool",
+        "typeVersion": 2,
+        "position": [
+          1152,
+          560
+        ],
+        "id": "1a671e0c-ba52-41e3-8e88-e55a137fac15",
+        "name": "Date & Time1"
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('TG訊息').item.json.chat_id }}",
+          "text": "={{ $json.output }}",
+          "additionalFields": {}
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          1488,
+          448
+        ],
+        "id": "46b599b6-0ee7-4e10-8197-1953d8b42f90",
+        "name": "Send a text message2",
+        "webhookId": "575e312e-f5db-4378-b109-5bdc2e234a99",
+        "credentials": {
+          "telegramApi": {
+            "id": "PDTOW2xKFBn54Oh3",
+            "name": "Telegram account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "descriptionType": "manual",
+          "toolDescription": "查帳工具",
+          "documentId": {
+            "__rl": true,
+            "value": "1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis",
+            "mode": "list",
+            "cachedResultName": "文宗n8n帳本",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "記帳",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J9LY-fIUF07Dz7nPp8ZXhIpGYLktHPOkaACwz9O4qis/edit#gid=0"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheetsTool",
+        "typeVersion": 4.7,
+        "position": [
+          1280,
+          560
+        ],
+        "id": "de66469b-9c2b-4a42-a5a9-159aade832e3",
+        "name": "Google Sheets Tool",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "DGjbPzdc1WNu0ey0",
+            "name": "Google Sheets account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Telegram Trigger": {
+        "main": [
+          [
+            {
+              "node": "TG訊息",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "記帳機器人",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "查帳機器人",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "聊天機器人",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "聊天機器人",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "聊天機器人": {
+        "main": [
+          [
+            {
+              "node": "Send a text message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "TG訊息": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model2": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "記帳機器人",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Date & Time": {
+        "ai_tool": [
+          [
+            {
+              "node": "記帳機器人",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Structured Output Parser1": {
+        "ai_outputParser": [
+          [
+            {
+              "node": "記帳機器人",
+              "type": "ai_outputParser",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "記帳機器人": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet": {
+        "main": [
+          [
+            {
+              "node": "Send a text message1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model3": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "查帳機器人",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "查帳機器人": {
+        "main": [
+          [
+            {
+              "node": "Send a text message2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Date & Time1": {
+        "ai_tool": [
+          [
+            {
+              "node": "查帳機器人",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Sheets Tool": {
+        "ai_tool": [
+          [
+            {
+              "node": "查帳機器人",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "sammy pai",
+    "name": "Version b575229a",
+    "description": "",
+    "autosaved": true
+  },
+  "tags": []
+}
